@@ -7,7 +7,7 @@ Os preços e as receitas de construção são lidos em tempo real de uma planilh
 ## Funcionalidades
 
 - **Construções:** escolha uma construção e a quantidade para ver todos os materiais necessários, o preço de cada um e o custo total em G$.
-- **Itens avulsos:** calcule o custo de qualquer item da planilha (materiais, minerais, combustível, títulos, portes e permissões) em qualquer quantidade.
+- **Itens Separados:** calcule separadamente o custo de qualquer item da planilha (materiais, minerais, combustível, títulos, portes e permissões) em qualquer quantidade.
 - **Orçamento:** monte uma lista com várias construções e itens ao mesmo tempo.
   - Itens repetidos têm as quantidades somadas.
   - As quantidades podem ser editadas na própria lista, e qualquer item pode ser removido.
