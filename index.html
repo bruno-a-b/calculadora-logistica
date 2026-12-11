@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora Logística Wingbound</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- CSS vem depois do Bootstrap para que possa sobrescrever o que for necessário -->
+  <link href="./src/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Este div é só para limitar a largura (não tem significado, por isso continua sendo div) -->
+  <div class="container painel p-4 my-4" style="max-width: 1920px;">
+
+    <!-- Cabeçalho da página: título e descrição -->
+    <header class="mb-4">
+      <h1 class="mb-1">Calculadora Logística Wingbound</h1>
+      <p class="text-secondary mb-0">Os preços vêm direto da planilha pública, então sempre estão atualizados.</p>
+    </header>
+
+    <!-- Conteúdo principal da página (só existe um <main> por página) -->
+    <main>
+
+      <!-- Mensagem de carregando / erro. role="status" faz leitores de tela anunciarem mudanças -->
+      <p id="status" class="alert alert-secondary" role="status">Carregando preços da planilha...</p>
+
+      <!-- Navegação entre as abas do Bootstrap.
+           role="tablist", role="tab" e role="tabpanel" é o que diz aos leitores de tela que isto são abas -->
+      <nav aria-label="Seções da calculadora">
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button id="tab-construcao" class="nav-link active" data-bs-toggle="tab" data-bs-target="#aba-construcao"
+                    type="button" role="tab" aria-controls="aba-construcao" aria-selected="true">Construções</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button id="tab-item" class="nav-link" data-bs-toggle="tab" data-bs-target="#aba-item"
+                    type="button" role="tab" aria-controls="aba-item" aria-selected="false">Itens avulsos</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button id="tab-orcamento" class="nav-link" data-bs-toggle="tab" data-bs-target="#aba-orcamento"
+                    type="button" role="tab" aria-controls="aba-orcamento" aria-selected="false">Orçamento <span id="contadorOrcamento" class="badge text-bg-warning">0</span></button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button id="tab-planilha" class="nav-link" data-bs-toggle="tab" data-bs-target="#aba-planilha"
+                    type="button" role="tab" aria-controls="aba-planilha" aria-selected="false">Planilha</button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="tab-content">
+
+        <!-- ABA 1: construções -->
+        <section id="aba-construcao" class="tab-pane fade show active" role="tabpanel" aria-labelledby="tab-construcao" tabindex="0">
+          <!-- visually-hidden: invisível na tela, mas lido por leitores de tela -->
+          <h2 class="visually-hidden">Calculadora de construções</h2>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+              <label for="selConstrucao" class="form-label">Construção</label>
+              <select id="selConstrucao" class="form-select"></select>
+            </div>
+            <div class="col-sm-4">
+              <label for="qtdConstrucao" class="form-label">Quantidade</label>
+              <input id="qtdConstrucao" type="number" class="form-control" value="1" min="1">
+            </div>
+          </div>
+
+          <button id="btnAddConstrucao" class="btn btn-warning mb-3" type="button">Adicionar ao orçamento</button>
+
+          <div class="table-responsive">
+            <table class="table table-striped align-middle">
+              <caption class="visually-hidden">Materiais necessários para a construção selecionada</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Material</th>
+                  <th scope="col" class="text-end">Quantidade</th>
+                  <th scope="col" class="text-end">G$/un.</th>
+                  <th scope="col" class="text-end">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaConstrucao"></tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="3">Total</th>
+                  <th id="totalConstrucao" class="text-end total">G$ 0</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- ABA 2: itens avulsos -->
+        <section id="aba-item" class="tab-pane fade" role="tabpanel" aria-labelledby="tab-item" tabindex="0">
+          <h2 class="visually-hidden">Calculadora de itens avulsos</h2>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-8">
+              <label for="selItem" class="form-label">Item</label>
+              <select id="selItem" class="form-select"></select>
+            </div>
+            <div class="col-sm-4">
+              <label for="qtdItem" class="form-label">Quantidade</label>
+              <input id="qtdItem" type="number" class="form-control" value="1" min="1">
+            </div>
+          </div>
+
+          <button id="btnAddItem" class="btn btn-warning mb-3" type="button">Adicionar ao orçamento</button>
+
+          <div class="card">
+            <div class="card-body">
+              <p class="text-secondary mb-0">Custo total</p>
+              <!-- <output> é a tag feita para mostrar o resultado de um cálculo -->
+              <output id="totalItem" class="display-6 total d-block">G$ 0</output>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 3: orçamento (lista com vários itens e construções) -->
+        <section id="aba-orcamento" class="tab-pane fade" role="tabpanel" aria-labelledby="tab-orcamento" tabindex="0">
+          <p id="orcamentoVazio" class="text-secondary">
+            Seu orçamento está vazio. Use o botão <strong>Adicionar ao orçamento</strong> nas abas Construções e Itens avulsos.
+          </p>
+
+          <div id="orcamentoConteudo" class="d-none">
+            <h2 class="h5">Itens do orçamento</h2>
+            <div class="table-responsive mb-4">
+              <table class="table table-striped align-middle">
+                <caption class="visually-hidden">Itens e construções adicionados ao orçamento</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col" style="width: 140px;">Quantidade</th>
+                    <th scope="col" class="text-end">Custo unitário</th>
+                    <th scope="col" class="text-end">Subtotal</th>
+                    <th scope="col"><span class="visually-hidden">Ações</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaOrcamento"></tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colspan="3">Total do orçamento</th>
+                    <th id="totalOrcamento" class="text-end total">G$ 0</th>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <h2 class="h5">Lista de materiais (tudo somado)</h2>
+            <div class="table-responsive mb-3">
+              <table class="table table-striped align-middle">
+                <caption class="visually-hidden">Todos os materiais do orçamento, somados</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Material</th>
+                    <th scope="col" class="text-end">Quantidade</th>
+                    <th scope="col" class="text-end">G$/un.</th>
+                    <th scope="col" class="text-end">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaMateriais"></tbody>
+              </table>
+            </div>
+
+            <button id="btnLimparOrcamento" class="btn btn-outline-danger" type="button">Limpar orçamento</button>
+          </div>
+        </section>
+
+        <!-- ABA 4: a planilha original do Google Spreadsheets dentro de um iframe -->
+        <section id="aba-planilha" class="tab-pane fade" role="tabpanel" aria-labelledby="tab-planilha" tabindex="0">
+          <h2 class="visually-hidden">Planilha original</h2>
+          <!-- O src do iframe é preenchido pelo js/abaPlanilha.js (usa o mesmo SHEET_ID) -->
+          <iframe id="iframePlanilha" class="iframe-planilha" title="Planilha de economia do Wingbound" loading="lazy"></iframe>
+          <p class="small mt-2"><a id="linkPlanilha" target="_blank" rel="noopener">Abrir a planilha em uma nova aba</a></p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- PapaParse: lê o CSV que o Google devolve -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <!-- Bootstrap JS: necessário para as abas funcionarem -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Script de módulo: permite usar import/export. Só o main.js é carregado aqui já que ele importa os outros scripts módulos -->
+  <script type="module" src="./src/js/main.js"></script>
+</body>
+</html>

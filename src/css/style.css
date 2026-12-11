@@ -1,0 +1,57 @@
+/* Cores do site em um lugar só (variáveis CSS).
+   Para mudar o visual, altere aqui. */
+:root {
+  --fundo: #3f3f3f;      /* cinza da planilha */
+  --ouro: #e0b44c;       /* cor do dinheiro (G$) */
+}
+
+/* Aumenta o site inteiro: o Bootstrap mede quase tudo em "rem",
+   que é um múltiplo deste tamanho. Mudar aqui escala textos, botões e espaços juntos. */
+html {
+  font-size: clamp(12px, 1.05vw, 18px);  /* mínimo 10px, máximo 16px, e cresce com a tela */
+}
+
+/* Altera as partes principais do site */
+body {
+  background: var(--fundo);
+  background-image: url(../assets/img/background/courtroom.png);
+  background-size:cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: fixed;
+
+  min-height: 100vh;         /* o body ocupa pelo menos a altura da tela inteira */
+  display: flex;             /* liga o flexbox */
+  align-items: center;       /* centraliza o painel na VERTICAL */
+  justify-content: center;   /* centraliza o painel na HORIZONTAL */
+}
+
+/* Painel que fica atrás do conteúdo, para dar contraste com a imagem de fundo */
+.painel {
+  background-color: rgba(33, 37, 41, 0.88);   /* cinza escuro com 88% de opacidade */
+  backdrop-filter: blur(6px);                  /* desfoca a imagem que passa por trás */
+  border: 1px solid rgba(255, 255, 255, 0.1);  /* borda sutil */
+  border-radius: 0.75rem;                      /* cantos arredondados */
+  width: min(94vw, 1920px);  /* 94% da largura da tela, mas nunca mais que 1920px */
+  min-height: 60vh;          /* altura mínima, para o painel não "pular" ao trocar de aba */
+}
+
+/* Valores em G$ ficam em dourado */
+.total {
+  color: var(--ouro);
+  font-weight: 700;
+}
+
+/* Aba ativa ganha a mesma cor de destaque */
+.nav-tabs .nav-link.active {
+  border-bottom-color: var(--ouro);
+}
+
+/* Iframe da planilha */
+.iframe-planilha {
+  width: 100%;
+  height: 50vh;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #fff;
+}
