@@ -1,5 +1,5 @@
 // ============================================================
-// itens.js — aba "Itens avulsos"
+// itens.js — aba "Itens Separados"
 // ============================================================
 import { dados } from "./dados.js";
 import { formatarGold } from "./utils.js";
