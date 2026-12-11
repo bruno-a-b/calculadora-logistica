@@ -21,28 +21,53 @@ Os preços e as receitas de construção são lidos em tempo real de uma planilh
 ## Estrutura do projeto
 
 ```text
-Loja_Wingbound/
+Calculadora Logística Wingbound/
 ├── index.html
 ├── README.md
-├── src/
-│   ├── assets/
-│   │   └── img/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       ├── catalogoProdutos.js
-│       ├── main.js
-│       └── manipulacaoDeProdutos.js
+└── src/
+    ├── assets/
+    │   └── img/
+    │       ├── background/
+    │       └── icon/
+    │           └── icon-modified.png
+    ├── css/
+    │   └── style.css
+    └── js/
+        ├── abaPlanilha.js
+        ├── config.js
+        ├── construcoes.js
+        ├── dados.js
+        ├── itens.js
+        ├── main.js
+        ├── orcamento.js
+        ├── planilha.js
+        └── utils.js
 ```
+
+### Arquivos
 
 | Arquivo | Função |
 |---|---|
-| `index.html` | Estrutura da página (cabeçalho, abas e tabelas) |
-| `src/css/style.css` | Estilo próprio, que complementa o Bootstrap |
-| `src/assets/img/` | Imagens do site (como o plano de fundo) |
-| `src/js/main.js` | Ponto de partida: carrega os dados e inicia cada aba |
-| `src/js/catalogoProdutos.js` | Catálogo de produtos: leitura e armazenamento dos dados da planilha |
-| `src/js/manipulacaoDeProdutos.js` | Cálculos e manipulação dos produtos (custos, orçamento) |
+| `index.html` | Estrutura da página: cabeçalho, abas e tabelas |
+| `src/css/style.css` | Estilo próprio, que complementa e altera as configurações do Bootstrap |
+| `src/assets/img/background/` | Pasta para armazenar a imagem de plano de fundo do site |
+| `src/assets/img/icon/` | Pasta para armazenar ícone do site |
+
+### Módulos JavaScript (`src/js/`)
+
+O código é dividido em módulos, cada um com uma responsabilidade. Só o `main.js` é carregado pelo HTML, e ele importa os demais.
+
+| Módulo | Função |
+|---|---|
+| `main.js` | Ponto de partida: carrega a planilha e inicia cada aba na ordem certa |
+| `config.js` | Configurações em um só lugar: ID da planilha, aba, apelidos, renomeações, tabelas de preço e materiais das construções |
+| `planilha.js` | Busca a planilha no Google, converte o CSV e lê cada tabela pelo título |
+| `dados.js` | Guarda os preços e as construções lidos e calcula os materiais de cada construção |
+| `utils.js` | Funções pequenas de uso geral: normalizar textos, converter preços em números, formatar G$ e aplicar nomes personalizados |
+| `construcoes.js` | Aba **Construções** |
+| `itens.js` | Aba **Itens Separados** |
+| `orcamento.js` | Aba **Orçamento**: lista, totais, soma de materiais e salvamento no navegador |
+| `abaPlanilha.js` | Aba **Planilha** (iframe com a planilha original) |
 
 ## Tecnologias
 
@@ -53,19 +78,36 @@ Loja_Wingbound/
 - [PapaParse 5.4.1](https://www.papaparse.com/) (via CDN) para ler o CSV da planilha
 - Google Sheets como fonte de dados
 
+> **Importante:** como o projeto usa módulos JavaScript (`import`/`export`), ele **não funciona** abrindo o `index.html` com dois cliques (`file://`). O navegador bloqueia módulos nesse modo.
+
+É necessária conexão com a internet, pois o Bootstrap, o PapaParse e a planilha são carregados online.
+
 ## Como funciona a leitura da planilha
 
-1. O site pede ao Google a planilha em formato CSV, usando o ID da planilha e o nome da aba definidos no código (constantes `SHEET_ID` e `SHEET_ABA`).
+1. O site pede ao Google a planilha em formato CSV, usando o ID da planilha e o nome da aba definidos em `src/js/config.js` (constantes `SHEET_ID` e `SHEET_ABA`).
 2. O CSV é convertido em uma grade de linhas e células.
 3. Cada tabela é localizada pelo **título** (por exemplo, `MATERIAIS BRUTOS` ou `CONSTRUÇÕES`) e lida logo abaixo dele. Assim, o site continua funcionando mesmo que as tabelas mudem de posição.
 4. Os textos de preço (como `G$5.000,00` ou `1.175`) são convertidos em números.
 
 ### Se a planilha mudar
 
-- **Títulos das tabelas:** precisam continuar com o mesmo texto, pois é por eles que as tabelas são encontradas.
+- **Títulos das tabelas:** precisam continuar com o mesmo texto, pois é por eles que as tabelas são encontradas. A lista deles fica em `TABELAS_DE_PRECO`, no `config.js`.
 - **Novas linhas:** itens adicionados no fim de uma tabela são reconhecidos automaticamente.
-- **Novas colunas de material em Construções:** é preciso atualizar a lista de materiais e o número de colunas no código.
-- **Nomes diferentes para o mesmo material:** quando uma tabela chama um material de um jeito e outra tabela de outro (como `Aço B.QL` e `Aço de Baixa Qual.`), a ligação entre os nomes fica em um dicionário no código.
+- **Novas colunas de material em Construções:** atualize a lista `MATERIAIS_CONSTRUCAO` no `config.js` e o número de colunas da tabela (hoje 7) em `planilha.js`.
+- **Nomes diferentes para o mesmo material:** quando uma tabela chama um material de um jeito e outra tabela de outro (como `Aço B.QL` e `Aço de Baixa Qual.`), a ligação entre os nomes fica em `APELIDOS`, no `config.js`.
+- **Outra planilha ou aba:** troque `SHEET_ID` e `SHEET_ABA` (ou `SHEET_GID`) no `config.js`.
+
+## Personalização
+
+Em `src/js/config.js` você também pode mudar o **nome exibido** de um item sem afetar os cálculos, usando `RENOMEAR`:
+
+```js
+export const RENOMEAR = {
+  "hq v1 (crtyrd)": "HQ V1 com Courtyard",   // nome na planilha (minúsculo, sem acento) → nome no site
+};
+```
+
+As cores principais do site ficam nas variáveis CSS no topo de `src/css/style.css`.
 
 ## Observações
 
