@@ -15,7 +15,7 @@ async function iniciar() {
   try {
     await carregarPlanilha();  // espera os dados chegarem...
 
-    iniciarConstrucoes();      // ...e só então monta cada aba
+    iniciarConstrucoes();      //e só então monta cada aba
     iniciarItens();
     iniciarOrcamento();
 

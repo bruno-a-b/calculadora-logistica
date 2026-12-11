@@ -14,7 +14,7 @@ function montarUrl() {
   return url;
 }
 
-// Procura o título (ex: "MATERIAIS BRUTOS") em qualquer lugar da grade
+// Procura o título (exemplo: "MATERIAIS BRUTOS") em qualquer lugar da grade
 // e lê a tabela logo abaixo dele. Não depende da linha/coluna exata.
 // nColunas = quantas colunas a tabela tem (nome + valores). Escrevemos esse número à mão
 // porque o Google "apaga" os cabeçalhos de texto das colunas de números,

@@ -16,7 +16,7 @@ export function normalizar(texto) {
 export function paraNumero(texto) {
   if (!texto) return 0;
   const limpo = texto
-    .replace(/[^\d,]/g, "")  // mantém só dígitos e vírgula ("-" vira vazio)
+    .replace(/[^\d,]/g, "")  // mantém só dígitos e vírgula
     .replace(",", ".");      // vírgula decimal -> ponto decimal
   return Number(limpo) || 0; // se der erro, usa 0
 }

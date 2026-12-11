@@ -47,7 +47,7 @@ function renderizarOrcamento() {
 
     if (entrada.tipo === "construcao") {
       const linha = acharConstrucao(entrada.chave);
-      if (!linha) return;                       // item que não existe mais na planilha: ignora
+      if (!linha) return; // item que não existe mais na planilha: ignora
       nome = nomeExibido(linha[0]);
       materiais = materiaisDaConstrucao(linha);
     } else {
