@@ -55,3 +55,37 @@ body {
   border-radius: 0.375rem;
   background: #fff;
 }
+
+/* Botões interativos: crescem no hover e diminuem ao clicar */
+.btn {
+
+  transition:
+    transform 0.2s ease,
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+}
+
+/* Mouse em cima: aumenta 8% */
+@media (hover: hover) {
+  .btn:hover {
+    transform: scale(1.08);
+  }
+}
+
+/* Enquanto está sendo clicado: diminui 6% */
+.btn:active {
+  transform: scale(0.94);
+}
+
+/* Quem desativou animações no sistema não verá o efeito */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  .btn:hover,
+  .btn:active {
+    transform: none;
+  }
+}
